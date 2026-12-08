@@ -979,6 +979,96 @@ function startFirestoreListener(getAppData, setAppDataAndApply) {
      });
 
      // ================================
+     // Item picker
+     // ================================
+     const pickedItems = [];
+     let pickingEnabled = false;
+     const pickerPanel = $("#picker-panel");
+     const pickerList = $("#picker-list");
+     const pickerStatus = $("#picker-status");
+
+     $("#picker-toggle").on("click", function () {
+       pickingEnabled = !pickingEnabled;
+       $(this)
+         .toggleClass("active", pickingEnabled)
+         .attr("aria-pressed", String(pickingEnabled));
+       pickerPanel.prop("hidden", !pickingEnabled);
+       pickerStatus.text(
+         pickingEnabled ? "Right-click items to add them." : ""
+       );
+     });
+
+     $(document).on("contextmenu", ".item", function (event) {
+       if (!pickingEnabled) return;
+
+       event.preventDefault();
+       const item = {
+         file: $(this).data("file"),
+         id: $(this).data("id"),
+         title: $(this).text().trim(),
+       };
+
+       if (!item.file || !item.id || !item.title) {
+         pickerStatus.text("This item does not have text available to load.");
+         return;
+       }
+
+       pickedItems.push(item);
+       $("<li>").text(item.title).appendTo(pickerList);
+       pickerStatus.text(`${pickedItems.length} item(s) selected.`);
+     });
+
+     $("#picker-load").on("click", async function () {
+       if (!pickedItems.length) {
+         pickerStatus.text("Right-click items to add them first.");
+         return;
+       }
+
+       pickerStatus.text("Loading picked items...");
+       try {
+         const documentsByFile = new Map();
+         await Promise.all(
+           [...new Set(pickedItems.map((item) => item.file))].map(async (file) => {
+             const response = await $.ajax({ url: file, dataType: "html" });
+             documentsByFile.set(
+               file,
+               new DOMParser().parseFromString(response, "text/html")
+             );
+           })
+         );
+
+         const entries = pickedItems.map((item) => {
+           const source = documentsByFile.get(item.file).getElementById(item.id);
+           if (!source) {
+             throw new Error(`Could not find section "${item.id}" in ${item.file}.`);
+           }
+
+           const title = $("<div>", {
+             class: "picker-entry-title",
+             text: item.title,
+           });
+           const text = $(source.cloneNode(true)).removeAttr("id");
+           const entry = $("<section>", { class: "picker-entry" })
+             .append(title)
+             .append(text);
+           return entry;
+         });
+
+         const content = $(".content").first().empty();
+         entries.forEach((entry, index) => {
+           content.append(entry);
+           if (index < entries.length - 1) {
+             content.append('<div class="picker-entry-separator" aria-hidden="true"></div>');
+           }
+         });
+         pickerStatus.text(`${entries.length} item(s) loaded.`);
+       } catch (error) {
+         console.error("Could not load picked items:", error);
+         pickerStatus.text("Some picked text could not be loaded. Please try again.");
+       }
+     });
+
+     // ================================
      // Content-item switcher (unchanged)
      // ================================
      $(document).on("click", ".content-item", function () {

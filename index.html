@@ -3425,7 +3425,7 @@ data-id="SummerOfMe"> Summer Of Me</div>
                 <button class="button control-toggle" data-type="fonts">f</button>
                 <button class="button control-toggle" data-type="sizes">S</button>
                 <button class="button control-toggle" data-type="width">W</button>
-                <a href="/Files/pdfFiles/1pdfmain.html"><button id="pdfBtn" class="button">PD</button></a>
+                <button class="button" id="picker-toggle" type="button" aria-pressed="false" title="Toggle picking mode">PD</button>
                 <button class="button" id="layout-toggle">↕</button>
             </div>
             
@@ -3458,6 +3458,12 @@ data-id="SummerOfMe"> Summer Of Me</div>
                 <button class="button" data-width="900px">9</button>
             </div>
         </div>
+        <aside id="picker-panel" class="picker-panel" aria-label="Picked items" hidden>
+            <div class="picker-panel-heading">Picked items</div>
+            <ol id="picker-list"></ol>
+            <div id="picker-status" role="status" aria-live="polite"></div>
+            <button id="picker-load" class="button" type="button" aria-label="Load picked items" title="Load picked items">=</button>
+        </aside>
   <div id="overlayBackdrop"></div>
             <div id="noteOverlay" class="hidden">
             <div id="noteBox">
@@ -6741,7 +6747,7 @@ data-id="SummerOfMe"> Summer Of Me</div>
                 <button class="button control-toggle" data-type="fonts">f</button>
                 <button class="button control-toggle" data-type="sizes">S</button>
                 <button class="button control-toggle" data-type="width">W</button>
-                <a href="/Files/pdfFiles/1pdfmain.html"><button id="pdfBtn" class="button">PD</button></a>
+                <button class="button" id="picker-toggle" type="button" aria-pressed="false" title="Toggle picking mode">PD</button>
                 <button class="button" id="layout-toggle">↕</button>
             </div>
             
